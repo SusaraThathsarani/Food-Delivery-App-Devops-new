@@ -27,23 +27,19 @@ const User = require('./models/User');
 app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
 
-// Login endpoint: if user exists validate password, otherwise register user
+// Login endpoint: only login existing users
 app.post('/api/login', async (req, res) => {
   try {
     const { username, password } = req.body;
     if (!username || !password) return res.status(400).json({ message: 'Username and password required' });
 
-    let user = await User.findOne({ username });
+    const user = await User.findOne({ username });
 
     if (!user) {
-      // user not found -> register
-      const hashed = await bcrypt.hash(password, 10);
-      user = new User({ username, password: hashed });
-      await user.save();
-      return res.status(201).json({ message: 'User registered and logged in', username: user.username });
+      return res.status(401).json({ message: 'User not found. Please register first.' });
     }
 
-    // user found -> verify password
+    // verify password
     const match = await bcrypt.compare(password, user.password);
     if (!match) return res.status(401).json({ message: 'Invalid credentials' });
 
