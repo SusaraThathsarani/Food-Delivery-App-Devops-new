@@ -1,0 +1,32 @@
+- name: Deploy Food Delivery App
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Install Docker
+      yum:
+        name: docker
+        state: present
+        update_cache: true
+
+    - name: Start Docker service
+      service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Install Git
+      yum:
+        name: git
+        state: present
+
+    - name: Clone your GitHub repo
+      git:
+        repo: https://github.com/SusaraThathsarani/Food-Delivery-App-Devops-new/tree/main
+        dest: /home/ec2-user/food-delivery-app
+        version: main
+
+    - name: Start containers with Docker Compose
+      command: docker-compose up -d
+      args:
+        chdir: /home/ec2-user/food-delivery-app

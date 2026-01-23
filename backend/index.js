@@ -6,10 +6,12 @@ const bcrypt = require('bcrypt');
 const app = express();
 const PORT = 4000;
 
-// Connect to local MongoDB
-//mongoose.connect(process.env.MONGO_URL || 'mongodb://localhost:27030/mydatabase')
-//mongoose.connect(process.env.MONGO_URL || 'mongodb://localhost:27017/contactDB')
-mongoose.connect(process.env.MONGO_URL || 'mongodb://mongodb_c:27017/mydatabase')
+// Connect to MongoDB. In Docker Compose we set `MONGO_URL` to the service
+// name (e.g. `mongodb`). For local development MongoDB is published on
+// host port 27030 (see `docker-compose.yaml`) so default to that.
+const mongoUrl = process.env.MONGO_URL || 'mongodb://localhost:27030/mydatabase';
+console.log('Using MongoDB URL:', mongoUrl);
+mongoose.connect(mongoUrl)
   .then(() => console.log('Connected to MongoDB'))
   .catch((err) => console.error('MongoDB connection error:', err));
 

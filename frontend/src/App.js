@@ -1,56 +1,40 @@
-/*import logo from './logo.svg';
-import './App.css';
-import React, { useEffect, useState } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Login from './Login';
-import Register from './Register';
+import React, { useState } from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import Home from './pages/Home/Home';
+import Cart from './pages/Cart/Cart';
+import Welcome from './pages/Welcome/Welcome';
+import Login from './pages/Login/Login';
+import Register from './pages/Register/Register';
+import MyOrder from './pages/MyOrder/MyOrder';
+import AdminOrder from './pages/AdminOrder/AdminOrder';
+import Navbar from './Components/Navbar';
+import './styles.css';
 
-function Home() {
-  const [message, setMessage] = useState('');
-
-  useEffect(() => {
-    fetch('http://localhost:4000/')
-      .then(res => res.text())
-      .then(text => setMessage(text));
-  }, []);
+function AppContent({ cart, addToCart, updateQty, clearCart }) {
+  const location = useLocation();
+  const hideNavbarRoutes = ['/login', '/register', '/welcome', '/'];
+  const showNavbar = !hideNavbarRoutes.includes(location.pathname);
 
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>Backend Data:</p>
-        <p>{message}</p>
-      </header>
-    </div>
-  );
-}
-
-function App() {
-  return (
-    <Router>
+    <>
+      {showNavbar && <Navbar cartCount={cart.reduce((s, i) => s + i.qty, 0)} />}
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Welcome />} />
+        <Route path="/home" element={<Home addToCart={addToCart} />} />
+        <Route
+          path="/cart"
+          element={
+            <Cart cart={cart} updateQty={updateQty} clearCart={clearCart} />
+          }
+        />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/myorders" element={<MyOrder />} />
+        <Route path="/admin/orders" element={<AdminOrder />} />
       </Routes>
-    </Router>
+    </>
   );
 }
-
-export default App;*/
-
-
-
-import React, { useState } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Home from './Home';
-import Cart from './Cart';
-import Login from './Login';
-import Register from './Register';
-import MyOrder from './MyOrder';
-import AdminOrder from './AdminOrder';
-import Navbar from './Navbar';
-import './styles.css';
 
 export default function App() {
   const [cart, setCart] = useState([]);
@@ -80,24 +64,12 @@ export default function App() {
 
   return (
     <Router>
-      {/* Navbar with Cart Count */}
-      <Navbar cartCount={cart.reduce((s, i) => s + i.qty, 0)} />
-
-      {/* Define Routes */}
-      <Routes>
-        <Route path="/" element={<Home addToCart={addToCart} />} />
-        <Route
-          path="/cart"
-          element={
-            <Cart cart={cart} updateQty={updateQty} clearCart={clearCart} />
-          }
-        />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/myorders" element={<MyOrder />} />
-        <Route path="/admin/orders" element={<AdminOrder />} />
-      </Routes>
+      <AppContent 
+        cart={cart} 
+        addToCart={addToCart} 
+        updateQty={updateQty} 
+        clearCart={clearCart}
+      />
     </Router>
   );
 }
-
