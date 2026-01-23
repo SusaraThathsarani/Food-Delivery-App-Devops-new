@@ -1,8 +1,11 @@
 import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { placeOrder } from '../../api';
 import './Cart.css';
+import { FaArrowLeft } from 'react-icons/fa';
 
 export default function Cart({ cart, updateQty, clearCart }) {
+  const navigate = useNavigate();
   const total = useMemo(() => cart.reduce((sum, i) => sum + i.price * i.qty, 0), [cart]);
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
@@ -30,7 +33,12 @@ export default function Cart({ cart, updateQty, clearCart }) {
 
   return (
     <div className="page">
-      <h2>Your Shopping Cart</h2>
+      <div className="page-header">
+        <button className="back-btn" onClick={() => navigate('/home')}>
+          <FaArrowLeft /> Back to Home
+        </button>
+        <h2>Your Shopping Cart</h2>
+      </div>
       {cart.length > 0 ? (
         <div className="cart-container">
           <div className="cart-items">

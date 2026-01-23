@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './MyOrder.css';
+import { FaArrowLeft } from 'react-icons/fa';
 
 function MyOrders() {
+  const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
 
   useEffect(() => {
@@ -12,7 +15,12 @@ function MyOrders() {
 
   return (
     <div className="p-6">
-      <h2 className="text-2xl font-bold mb-4">My Orders</h2>
+      <div className="page-header">
+        <button className="back-btn" onClick={() => navigate('/home')}>
+          <FaArrowLeft /> Back to Home
+        </button>
+        <h2 className="text-2xl font-bold mb-4">My Orders</h2>
+      </div>
       {orders.map(order => (
         <div key={order._id} className="border rounded p-4 mb-3">
           <p><strong>Order ID:</strong> {order._id}</p>
