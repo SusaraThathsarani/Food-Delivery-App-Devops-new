@@ -69,6 +69,26 @@ app.post('/api/register', async (req, res) => {
   }
 });
 
+// Users endpoints (admin)
+app.get('/api/users', async (req, res) => {
+try {
+const users = await User.find().select('-password').sort({ createdAt: -1 });
+res.json(users);
+} catch (error) {
+res.status(500).json({ message: error.message });
+}
+});
+
+app.delete('/api/users/:id', async (req, res) => {
+try {
+const user = await User.findByIdAndDelete(req.params.id);
+if (!user) return res.status(404).json({ message: 'User not found' });
+res.json({ message: 'User deleted successfully' });
+} catch (error) {
+res.status(400).json({ message: error.message });
+}
+});
+
 app.get('/', (req, res) => res.send('Backend running!'));
 
 app.listen(PORT, () => {
