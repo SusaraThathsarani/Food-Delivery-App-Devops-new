@@ -14,7 +14,7 @@ function MyOrders() {
   }, []);
 
   return (
-    <div className="p-6">
+    <div className="p-6 myorder-page">
       <div className="page-header">
         <button className="back-btn" onClick={() => navigate('/home')}>
           <FaArrowLeft /> Back to Home

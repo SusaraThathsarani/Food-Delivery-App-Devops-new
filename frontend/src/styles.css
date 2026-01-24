@@ -33,7 +33,7 @@ body {
 
 /* Navbar */
 .navbar {
-  background: #28a745;
+  background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
   color: #fff;
   padding: 12px 24px;
   display: flex;
@@ -60,7 +60,7 @@ body {
 }
 
 .navbar a:hover {
-  color: #d4fdd4;
+  color: #ffe5cc;
 }
 
 /* Main content area */

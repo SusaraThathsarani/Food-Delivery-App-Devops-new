@@ -32,7 +32,7 @@ export default function Cart({ cart, updateQty, clearCart }) {
   }
 
   return (
-    <div className="page">
+    <div className="page cart-page">
       <div className="page-header">
         <button className="back-btn" onClick={() => navigate('/home')}>
           <FaArrowLeft /> Back to Home

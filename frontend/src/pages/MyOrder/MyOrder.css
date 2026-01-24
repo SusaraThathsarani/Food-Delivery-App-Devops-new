@@ -1,4 +1,10 @@
 /* Container */
+.myorder-page {
+  background: linear-gradient(135deg, #ffedd5 0%, #ffd6a8 100%);
+  min-height: 100vh;
+  padding: 40px 0;
+}
+
 .p-6 {
   padding: 40px 32px;
   max-width: 1200px;
@@ -17,7 +23,7 @@
   align-items: center;
   gap: 8px;
   padding: 12px 24px;
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: linear-gradient(135deg, #ff6b35, #f7931e);
   color: white;
   border: none;
   border-radius: 10px;
@@ -26,7 +32,7 @@
   cursor: pointer;
   transition: all 0.3s ease;
   margin-bottom: 20px;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
 }
 
 .back-btn:hover {
@@ -81,7 +87,7 @@
 p {
   margin: 6px 0;
   font-size: 1rem;
-  color: #007bff;
+  color: #ff7a2f;
 }
 
 strong {
