@@ -1,8 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { getFruits } from '../../api';
 import './Home.css';
-import { FaClock, FaTruck, FaStar, FaShieldAlt, FaLeaf, FaSearch } from 'react-icons/fa';
+import { FaSearch, FaStar } from 'react-icons/fa';
 import backgroundImg from './background.jpg';
+import deliveryIcon from '../../assets/feature-delivery.svg';
+import organicIcon from '../../assets/feature-organic.svg';
+import secureIcon from '../../assets/feature-secure.svg';
+import qualityIcon from '../../assets/feature-quality.svg';
 
 export default function Home({ addToCart }) {
   const [fruits, setFruits] = useState([]);
@@ -62,7 +66,7 @@ export default function Home({ addToCart }) {
         <div className="hero-features">
           <div className="hero-feature">
             <div className="feature-icon-wrapper">
-              <FaTruck className="feature-icon" />
+              <img src={deliveryIcon} alt="Fast Delivery" className="feature-icon-img" />
             </div>
             <div className="feature-text">
               <h4>Fast Delivery</h4>
@@ -71,7 +75,7 @@ export default function Home({ addToCart }) {
           </div>
           <div className="hero-feature">
             <div className="feature-icon-wrapper">
-              <FaLeaf className="feature-icon" />
+              <img src={organicIcon} alt="100% Organic" className="feature-icon-img" />
             </div>
             <div className="feature-text">
               <h4>100% Organic</h4>
@@ -80,7 +84,7 @@ export default function Home({ addToCart }) {
           </div>
           <div className="hero-feature">
             <div className="feature-icon-wrapper">
-              <FaShieldAlt className="feature-icon" />
+              <img src={secureIcon} alt="Safe & Secure" className="feature-icon-img" />
             </div>
             <div className="feature-text">
               <h4>Safe & Secure</h4>
@@ -89,7 +93,7 @@ export default function Home({ addToCart }) {
           </div>
           <div className="hero-feature">
             <div className="feature-icon-wrapper">
-              <FaStar className="feature-icon" />
+              <img src={qualityIcon} alt="Best Quality" className="feature-icon-img" />
             </div>
             <div className="feature-text">
               <h4>Best Quality</h4>

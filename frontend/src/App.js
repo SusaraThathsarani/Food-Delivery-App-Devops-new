@@ -6,7 +6,6 @@ import Welcome from './pages/Welcome/Welcome';
 import Login from './pages/Login/Login';
 import Register from './pages/Register/Register';
 import MyOrder from './pages/MyOrder/MyOrder';
-import AdminOrder from './pages/AdminOrder/AdminOrder';
 import Navbar from './Components/Navbar';
 import './styles.css';
 
@@ -30,7 +29,6 @@ function AppContent({ cart, addToCart, updateQty, clearCart }) {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/myorders" element={<MyOrder />} />
-        <Route path="/admin/orders" element={<AdminOrder />} />
       </Routes>
     </>
   );

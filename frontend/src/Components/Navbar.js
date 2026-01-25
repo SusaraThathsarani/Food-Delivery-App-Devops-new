@@ -10,7 +10,6 @@ export default function Navbar({ cartCount }) {
         <li><Link to="/">Home</Link></li>
         <li><Link to="/cart">Cart ({cartCount})</Link></li>
         <li><Link to="/myorders">My Orders</Link></li>
-        <li><Link to="/admin/orders">Admin Orders</Link></li>
       </ul>
     </nav>
   );
