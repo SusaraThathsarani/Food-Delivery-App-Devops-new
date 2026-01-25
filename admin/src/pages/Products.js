@@ -15,6 +15,7 @@ function Products() {
     image: '',
     stock: ''
   });
+  const [imagePreview, setImagePreview] = useState('');
 
   useEffect(() => {
     fetchProducts();
@@ -37,6 +38,21 @@ function Products() {
     });
   };
 
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result);
+        setCurrentProduct({
+          ...currentProduct,
+          image: reader.result
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -44,7 +60,9 @@ function Products() {
         await updateProduct(currentProduct._id, currentProduct);
         alert('Product updated successfully!');
       } else {
-        await createProduct(currentProduct);
+        // Remove _id field when creating new product
+        const { _id, ...productData } = currentProduct;
+        await createProduct(productData);
         alert('Product created successfully!');
       }
       fetchProducts();
@@ -83,6 +101,7 @@ function Products() {
       image: '',
       stock: ''
     });
+    setImagePreview('');
     setEditMode(false);
     setShowModal(false);
   };
@@ -186,14 +205,35 @@ function Products() {
                 </div>
               </div>
               <div className="form-group">
-                <label>Image URL</label>
-                <input
-                  type="text"
-                  name="image"
-                  value={currentProduct.image}
-                  onChange={handleInputChange}
-                  placeholder="Enter image URL (optional)"
-                />
+                <label>Image URL or Upload</label>
+                <div className="image-upload-container">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    placeholder="Choose image from PC"
+                  />
+                  <p style={{ fontSize: '0.9rem', color: '#999', margin: '0.5rem 0' }}>
+                    OR paste image URL below
+                  </p>
+                  <input
+                    type="text"
+                    name="image"
+                    value={currentProduct.image && !imagePreview ? currentProduct.image : ''}
+                    onChange={handleInputChange}
+                    placeholder="Enter image URL (optional)"
+                  />
+                </div>
+                {imagePreview && (
+                  <div style={{ marginTop: '1rem' }}>
+                    <p>Preview:</p>
+                    <img
+                      src={imagePreview}
+                      alt="Preview"
+                      style={{ maxWidth: '100%', maxHeight: '200px', borderRadius: '8px' }}
+                    />
+                  </div>
+                )}
               </div>
               <div className="form-actions">
                 <button type="button" className="btn-cancel" onClick={resetForm}>

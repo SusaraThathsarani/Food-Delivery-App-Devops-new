@@ -25,9 +25,14 @@ res.json(products);
 
 // Create product (admin / dev)
 router.post('/', async (req, res) => {
+try {
 const p = new Product(req.body);
 await p.save();
 res.status(201).json(p);
+} catch (error) {
+console.error('Error creating product:', error);
+res.status(400).json({ message: error.message });
+}
 });
 
 // Update product (admin)
