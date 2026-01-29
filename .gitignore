@@ -1,0 +1,12 @@
+# Terraform
+**/.terraform/
+**/terraform.tfstate
+**/terraform.tfstate.backup
+**/terraform.tfvars
+
+# Keys
+**/*.pem
+**/*.pub
+
+# OS
+.DS_Store

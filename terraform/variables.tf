@@ -6,7 +6,8 @@ variable "access_key" {}
 variable "secret_key" {}
 
 variable "instance_type" {
-  default = "t2.micro"
+  description = "EC2 instance type"
+  type        = string
 }
 
 variable "ami_id" {
@@ -14,5 +15,5 @@ variable "ami_id" {
 }
 
 variable "key_name" {
-  default = "food-delivery-key-v2"
+  default = "food-delivery-key-v3"
 }

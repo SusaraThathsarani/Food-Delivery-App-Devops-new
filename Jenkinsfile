@@ -58,6 +58,13 @@ pipeline {
           terraform apply -auto-approve \
             -var="access_key=$AWS_ACCESS_KEY_ID" \
             -var="secret_key=$AWS_SECRET_ACCESS_KEY"
+
+          PUBLIC_IP=$(terraform output -raw public_ip)
+          chmod 600 ./food-delivery-key-v3.pem
+          cat > ../ansible/inventory.ini <<EOF
+[web]
+${PUBLIC_IP} ansible_user=ubuntu ansible_ssh_private_key_file=../terraform/food-delivery-key-v3.pem
+EOF
         '''
       }
     }
@@ -66,7 +73,7 @@ pipeline {
       steps {
         sh '''
           cd ansible
-          ansible-playbook -i inventory.ini deploy.yml
+          ANSIBLE_HOST_KEY_CHECKING=False ansible-playbook -i inventory.ini deploy.yml
         '''
       }
     }
