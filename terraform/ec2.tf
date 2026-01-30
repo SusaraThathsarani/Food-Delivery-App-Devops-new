@@ -87,7 +87,7 @@ resource "aws_security_group" "food_delivery_sg" {
 resource "aws_instance" "web" {
   ami                    = var.ami_id
   instance_type          = var.instance_type
-  # key_name             = var.key_name  # Commented out - key doesn't exist in AWS
+  key_name               = var.key_name
   subnet_id              = data.aws_subnet.default.id
   vpc_security_group_ids = [aws_security_group.food_delivery_sg.id]
 
