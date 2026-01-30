@@ -63,7 +63,8 @@ pipeline {
           terraform init
           terraform apply -auto-approve \
             -var="access_key=$AWS_ACCESS_KEY_ID" \
-            -var="secret_key=$AWS_SECRET_ACCESS_KEY"
+            -var="secret_key=$AWS_SECRET_ACCESS_KEY" \
+            -var="instance_type=t3.micro"
 
           PUBLIC_IP=$(terraform output -raw public_ip)
           chmod 600 ./food-delivery-key-v3.pem
