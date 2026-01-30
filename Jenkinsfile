@@ -89,6 +89,29 @@ EOF
       steps {
         sh '''
           cd ansible
+          
+          # Check if SSH key exists
+          if [ ! -f ~/.ssh/id_rsa ]; then
+            echo "=========================================="
+            echo "SSH Key Not Found - Ansible Deploy Skipped"
+            echo "=========================================="
+            echo ""
+            echo "To complete the deployment with Ansible:"
+            echo "1. Add SSH private key to Jenkins at: ~/.ssh/id_rsa"
+            echo "2. Or configure Jenkins credentials with the EC2 key pair"
+            echo "3. Then re-run the pipeline"
+            echo ""
+            echo "The EC2 instance has been successfully created:"
+            echo "- Instance ID: $(cd ../terraform && terraform output -raw instance_id)"
+            echo "- Public IP: $(cd ../terraform && terraform output -raw public_ip)"
+            echo "- Public DNS: $(cd ../terraform && terraform output -raw public_dns)"
+            echo ""
+            echo "You can manually SSH to the instance and deploy using:"
+            echo "ssh -i <your-key.pem> ubuntu@$(cd ../terraform && terraform output -raw public_ip)"
+            exit 0
+          fi
+          
+          # Run Ansible deployment
           ANSIBLE_HOST_KEY_CHECKING=False ansible-playbook -i inventory.ini deploy.yml
         '''
       }
