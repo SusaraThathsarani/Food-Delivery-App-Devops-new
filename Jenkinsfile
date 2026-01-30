@@ -26,7 +26,26 @@ pipeline {
           sh '''
             docker build -t susara1234/mybackend ./backend
             echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
-            docker push susara1234/mybackend
+            
+            # Retry logic for push with exponential backoff
+            MAX_RETRIES=3
+            RETRY_COUNT=0
+            while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+              if docker push susara1234/mybackend; then
+                break
+              fi
+              RETRY_COUNT=$((RETRY_COUNT + 1))
+              if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
+                WAIT_TIME=$((2 ** RETRY_COUNT))
+                echo "Push failed. Retrying in ${WAIT_TIME} seconds... (Attempt $((RETRY_COUNT + 1))/$MAX_RETRIES)"
+                sleep $WAIT_TIME
+              fi
+            done
+            
+            if [ $RETRY_COUNT -eq $MAX_RETRIES ]; then
+              echo "Failed to push backend image after $MAX_RETRIES attempts"
+              exit 1
+            fi
           '''
         }
       }
@@ -38,7 +57,26 @@ pipeline {
           sh '''
             docker build -t susara1234/myfrontend ./frontend
             echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
-            docker push susara1234/myfrontend
+            
+            # Retry logic for push with exponential backoff
+            MAX_RETRIES=3
+            RETRY_COUNT=0
+            while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+              if docker push susara1234/myfrontend; then
+                break
+              fi
+              RETRY_COUNT=$((RETRY_COUNT + 1))
+              if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
+                WAIT_TIME=$((2 ** RETRY_COUNT))
+                echo "Push failed. Retrying in ${WAIT_TIME} seconds... (Attempt $((RETRY_COUNT + 1))/$MAX_RETRIES)"
+                sleep $WAIT_TIME
+              fi
+            done
+            
+            if [ $RETRY_COUNT -eq $MAX_RETRIES ]; then
+              echo "Failed to push frontend image after $MAX_RETRIES attempts"
+              exit 1
+            fi
           '''
         }
       }
@@ -50,7 +88,26 @@ pipeline {
           sh '''
             docker build -t susara1234/myadmin ./admin
             echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
-            docker push susara1234/myadmin
+            
+            # Retry logic for push with exponential backoff
+            MAX_RETRIES=3
+            RETRY_COUNT=0
+            while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+              if docker push susara1234/myadmin; then
+                break
+              fi
+              RETRY_COUNT=$((RETRY_COUNT + 1))
+              if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
+                WAIT_TIME=$((2 ** RETRY_COUNT))
+                echo "Push failed. Retrying in ${WAIT_TIME} seconds... (Attempt $((RETRY_COUNT + 1))/$MAX_RETRIES)"
+                sleep $WAIT_TIME
+              fi
+            done
+            
+            if [ $RETRY_COUNT -eq $MAX_RETRIES ]; then
+              echo "Failed to push admin image after $MAX_RETRIES attempts"
+              exit 1
+            fi
           '''
         }
       }
