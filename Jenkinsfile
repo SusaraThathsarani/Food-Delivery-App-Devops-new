@@ -67,10 +67,19 @@ pipeline {
             -var="instance_type=t3.micro"
 
           PUBLIC_IP=$(terraform output -raw public_ip)
-          chmod 600 ./food-delivery-key-v3.pem
+          
+          # Set key permissions if it exists
+          if [ -f "./food-delivery-key-v3.pem" ]; then
+            chmod 600 ./food-delivery-key-v3.pem
+            KEY_FILE_PATH="../terraform/food-delivery-key-v3.pem"
+          else
+            echo "Warning: Private key file not found. Using default EC2 key pair."
+            KEY_FILE_PATH="~/.ssh/id_rsa"
+          fi
+          
           cat > ../ansible/inventory.ini <<EOF
 [web]
-${PUBLIC_IP} ansible_user=ubuntu ansible_ssh_private_key_file=../terraform/food-delivery-key-v3.pem
+${PUBLIC_IP} ansible_user=ubuntu ansible_ssh_private_key_file=${KEY_FILE_PATH}
 EOF
         '''
       }
