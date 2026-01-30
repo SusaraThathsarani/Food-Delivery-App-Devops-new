@@ -3,30 +3,25 @@
   become: true
 
   tasks:
-    - name: Install Docker and Git (Debian/Ubuntu)
+    - name: Check if Docker is already installed
+      command: docker --version
+      register: docker_installed
+      ignore_errors: true
+      changed_when: false
+
+    - name: Install Git if not present
       apt:
-        name:
-          - docker.io
-          - docker-compose-plugin
-          - git
+        name: git
         state: present
         update_cache: true
       when: ansible_os_family == "Debian"
 
-    - name: Install Docker and Git (RedHat/Amazon Linux)
-      yum:
-        name:
-          - docker
-          - git
-        state: present
-        update_cache: true
-      when: ansible_os_family == "RedHat"
-
-    - name: Start Docker service
+    - name: Ensure Docker service is running
       service:
         name: docker
         state: started
         enabled: true
+      when: docker_installed.rc == 0
 
     - name: Clone your GitHub repo
       git:
