@@ -25,10 +25,29 @@ pipeline {
         withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
           sh '''
             docker build -t susara1234/mybackend ./backend
-            echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+            
+            # Retry login with timeout handling
+            MAX_RETRIES=5
+            RETRY_COUNT=0
+            while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+              if echo "$DOCKER_PASS" | timeout 30 docker login -u "$DOCKER_USER" --password-stdin; then
+                echo "Docker login successful"
+                break
+              fi
+              RETRY_COUNT=$((RETRY_COUNT + 1))
+              if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
+                WAIT_TIME=$((2 ** RETRY_COUNT))
+                echo "Login failed. Retrying in ${WAIT_TIME} seconds... (Attempt $((RETRY_COUNT + 1))/$MAX_RETRIES)"
+                sleep $WAIT_TIME
+              fi
+            done
+            
+            if [ $RETRY_COUNT -eq $MAX_RETRIES ]; then
+              echo "Failed to login after $MAX_RETRIES attempts"
+              exit 1
+            fi
             
             # Retry logic for push with exponential backoff
-            MAX_RETRIES=3
             RETRY_COUNT=0
             while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
               if docker push susara1234/mybackend; then
@@ -56,10 +75,29 @@ pipeline {
         withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
           sh '''
             docker build -t susara1234/myfrontend ./frontend
-            echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+            
+            # Retry login with timeout handling
+            MAX_RETRIES=5
+            RETRY_COUNT=0
+            while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+              if echo "$DOCKER_PASS" | timeout 30 docker login -u "$DOCKER_USER" --password-stdin; then
+                echo "Docker login successful"
+                break
+              fi
+              RETRY_COUNT=$((RETRY_COUNT + 1))
+              if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
+                WAIT_TIME=$((2 ** RETRY_COUNT))
+                echo "Login failed. Retrying in ${WAIT_TIME} seconds... (Attempt $((RETRY_COUNT + 1))/$MAX_RETRIES)"
+                sleep $WAIT_TIME
+              fi
+            done
+            
+            if [ $RETRY_COUNT -eq $MAX_RETRIES ]; then
+              echo "Failed to login after $MAX_RETRIES attempts"
+              exit 1
+            fi
             
             # Retry logic for push with exponential backoff
-            MAX_RETRIES=3
             RETRY_COUNT=0
             while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
               if docker push susara1234/myfrontend; then
@@ -87,10 +125,29 @@ pipeline {
         withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
           sh '''
             docker build -t susara1234/myadmin ./admin
-            echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+            
+            # Retry login with timeout handling
+            MAX_RETRIES=5
+            RETRY_COUNT=0
+            while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+              if echo "$DOCKER_PASS" | timeout 30 docker login -u "$DOCKER_USER" --password-stdin; then
+                echo "Docker login successful"
+                break
+              fi
+              RETRY_COUNT=$((RETRY_COUNT + 1))
+              if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
+                WAIT_TIME=$((2 ** RETRY_COUNT))
+                echo "Login failed. Retrying in ${WAIT_TIME} seconds... (Attempt $((RETRY_COUNT + 1))/$MAX_RETRIES)"
+                sleep $WAIT_TIME
+              fi
+            done
+            
+            if [ $RETRY_COUNT -eq $MAX_RETRIES ]; then
+              echo "Failed to login after $MAX_RETRIES attempts"
+              exit 1
+            fi
             
             # Retry logic for push with exponential backoff
-            MAX_RETRIES=3
             RETRY_COUNT=0
             while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
               if docker push susara1234/myadmin; then
