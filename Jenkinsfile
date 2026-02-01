@@ -5,6 +5,7 @@ pipeline {
     AWS_ACCESS_KEY_ID     = credentials('aws_access_key_id')
     AWS_SECRET_ACCESS_KEY = credentials('aws_secret_access_key')
     DOCKERHUB_CREDENTIALS = credentials('dockerhub-creds')
+    TF_PLUGIN_CACHE_DIR   = "${WORKSPACE}/.terraform.d/plugin-cache"
   }
 
   stages {
@@ -173,6 +174,7 @@ pipeline {
     stage('Terraform Apply') {
       steps {
         sh '''
+          mkdir -p ${TF_PLUGIN_CACHE_DIR}
           cd terraform
           terraform init
           terraform apply -auto-approve \
