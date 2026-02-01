@@ -1,27 +1,29 @@
 - name: Deploy Food Delivery App
   hosts: web
-  become: true
+  become: false
 
   tasks:
-    - name: Check if Docker is already installed
+    - name: Check if Docker is installed
       command: docker --version
       register: docker_installed
       ignore_errors: true
       changed_when: false
 
-    - name: Install Git if not present
-      apt:
-        name: git
-        state: present
-        update_cache: true
-      when: ansible_os_family == "Debian"
+    - name: Check if Git is installed
+      command: git --version
+      register: git_installed
+      ignore_errors: true
+      changed_when: false
 
-    - name: Ensure Docker service is running
-      service:
-        name: docker
-        state: started
-        enabled: true
-      when: docker_installed.rc == 0
+    - name: Fail if Docker is missing
+      fail:
+        msg: "Docker is not installed on the instance. Wait for cloud-init to finish or install Docker before running Ansible."
+      when: docker_installed.rc != 0
+
+    - name: Fail if Git is missing
+      fail:
+        msg: "Git is not installed on the instance. Wait for cloud-init to finish or install Git before running Ansible."
+      when: git_installed.rc != 0
 
     - name: Clone your GitHub repo
       git:
