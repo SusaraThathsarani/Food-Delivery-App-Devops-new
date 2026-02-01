@@ -3,6 +3,11 @@
   become: false
 
   tasks:
+    - name: Wait for cloud-init to complete
+      command: cloud-init status --wait
+      changed_when: false
+      ignore_errors: true
+
     - name: Check if Docker is installed
       command: docker --version
       register: docker_installed
@@ -25,11 +30,25 @@
         msg: "Git is not installed on the instance. Wait for cloud-init to finish or install Git before running Ansible."
       when: git_installed.rc != 0
 
+    - name: Check if app directory already exists
+      stat:
+        path: /home/ubuntu/food-delivery-app
+      register: app_dir
+
     - name: Clone your GitHub repo
       git:
         repo: https://github.com/SusaraThathsarani/Food-Delivery-App-Devops-new.git
         dest: /home/ubuntu/food-delivery-app
         version: main
+        force: yes
+      when: not app_dir.stat.exists
+
+    - name: Pull latest changes if repo exists
+      command: git pull
+      args:
+        chdir: /home/ubuntu/food-delivery-app
+      when: app_dir.stat.exists
+      ignore_errors: true
 
     - name: Start containers with Docker Compose
       command: docker compose up -d
