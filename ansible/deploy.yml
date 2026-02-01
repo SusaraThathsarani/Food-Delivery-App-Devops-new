@@ -35,20 +35,29 @@
         path: /home/ubuntu/food-delivery-app
       register: app_dir
 
-    - name: Clone your GitHub repo
-      git:
-        repo: https://github.com/SusaraThathsarani/Food-Delivery-App-Devops-new.git
-        dest: /home/ubuntu/food-delivery-app
-        version: main
-        force: yes
+    - name: Check if repo already initialized
+      stat:
+        path: /home/ubuntu/food-delivery-app/.git
+      register: app_git
+
+    - name: Wait for any Git lock to clear
+      wait_for:
+        path: /home/ubuntu/food-delivery-app/.git/index.lock
+        state: absent
+        timeout: 120
+      when: app_git.stat.exists
+
+    - name: Clone repo with timeout (shallow)
+      command: timeout 300 git clone --depth 1 --branch main https://github.com/SusaraThathsarani/Food-Delivery-App-Devops-new.git /home/ubuntu/food-delivery-app
+      environment:
+        GIT_TERMINAL_PROMPT: "0"
       when: not app_dir.stat.exists
 
-    - name: Pull latest changes if repo exists
-      command: git pull
-      args:
-        chdir: /home/ubuntu/food-delivery-app
-      when: app_dir.stat.exists
-      ignore_errors: true
+    - name: Pull latest changes with timeout
+      command: timeout 300 git -C /home/ubuntu/food-delivery-app pull --rebase
+      environment:
+        GIT_TERMINAL_PROMPT: "0"
+      when: app_git.stat.exists
 
     - name: Start containers with Docker Compose
       command: docker compose up -d
