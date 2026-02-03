@@ -121,14 +121,11 @@ resource "aws_instance" "web" {
               systemctl enable docker
               usermod -aG docker ubuntu
               
-              # Clone and deploy
-              cd /home/ubuntu
-              sudo -u ubuntu git clone https://github.com/SusaraThathsarani/Food-Delivery-App-Devops-new.git food-delivery-app
-              cd food-delivery-app
-              docker compose up -d
+              # Refresh group membership for ubuntu user
+              su - ubuntu -c "newgrp docker"
               
               # Log completion
-              echo "Deployment completed at $(date)" >> /var/log/deployment.log
+              echo "User data initialization completed at $(date)" >> /var/log/deployment.log
               EOF
   )
 

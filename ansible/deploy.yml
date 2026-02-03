@@ -92,3 +92,7 @@
       command: docker compose up -d
       args:
         chdir: /home/ubuntu/food-delivery-app
+      become: true
+      become_user: ubuntu
+      environment:
+        HOME: /home/ubuntu
