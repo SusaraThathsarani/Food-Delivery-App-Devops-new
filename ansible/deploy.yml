@@ -93,6 +93,6 @@
       args:
         chdir: /home/ubuntu/food-delivery-app
       become: true
-      become_user: ubuntu
+      become_user: root
       environment:
         HOME: /home/ubuntu
