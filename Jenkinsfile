@@ -201,35 +201,66 @@ EOF
       }
     }
 
-    stage('Ansible Deploy') {
+    stage('Wait for SSH') {
       steps {
         sh '''
-          cd ansible
+          cd terraform
+          PUBLIC_IP=$(terraform output -raw public_ip)
           
-          # Check if SSH key exists
-          if [ ! -f ~/.ssh/id_rsa ]; then
-            echo "=========================================="
-            echo "SSH Key Not Found - Ansible Deploy Skipped"
-            echo "=========================================="
-            echo ""
-            echo "To complete the deployment with Ansible:"
-            echo "1. Add SSH private key to Jenkins at: ~/.ssh/id_rsa"
-            echo "2. Or configure Jenkins credentials with the EC2 key pair"
-            echo "3. Then re-run the pipeline"
-            echo ""
-            echo "The EC2 instance has been successfully created:"
-            echo "- Instance ID: $(cd ../terraform && terraform output -raw instance_id)"
-            echo "- Public IP: $(cd ../terraform && terraform output -raw public_ip)"
-            echo "- Public DNS: $(cd ../terraform && terraform output -raw public_dns)"
-            echo ""
-            echo "You can manually SSH to the instance and deploy using:"
-            echo "ssh -i <your-key.pem> ubuntu@$(cd ../terraform && terraform output -raw public_ip)"
-            exit 0
-          fi
+          echo "Waiting for SSH to be ready on ${PUBLIC_IP}..."
+          MAX_ATTEMPTS=30
+          ATTEMPT=0
           
-          # Run Ansible deployment
-          ANSIBLE_HOST_KEY_CHECKING=False ansible-playbook -i inventory.ini deploy.yml
+          while [ $ATTEMPT -lt $MAX_ATTEMPTS ]; do
+            if nc -z -w5 ${PUBLIC_IP} 22 2>/dev/null; then
+              echo "SSH is ready!"
+              sleep 10  # Give it a few more seconds to fully initialize
+              exit 0
+            fi
+            ATTEMPT=$((ATTEMPT + 1))
+            echo "Attempt ${ATTEMPT}/${MAX_ATTEMPTS}: SSH not ready yet, waiting 10 seconds..."
+            sleep 10
+          done
+          
+          echo "SSH did not become ready in time"
+          exit 1
         '''
+      }
+    }
+
+    stage('Ansible Deploy') {
+      steps {
+        withCredentials([sshUserPrivateKey(credentialsId: 'github-deploy-key', keyFileVariable: 'GITHUB_DEPLOY_KEY_FILE')]) {
+          sh '''
+            cd ansible
+            
+            # Check if SSH key exists
+            if [ ! -f ~/.ssh/id_rsa ]; then
+              echo "=========================================="
+              echo "SSH Key Not Found - Ansible Deploy Skipped"
+              echo "=========================================="
+              echo ""
+              echo "To complete the deployment with Ansible:"
+              echo "1. Add SSH private key to Jenkins at: ~/.ssh/id_rsa"
+              echo "2. Or configure Jenkins credentials with the EC2 key pair"
+              echo "3. Then re-run the pipeline"
+              echo ""
+              echo "The EC2 instance has been successfully created:"
+              echo "- Instance ID: $(cd ../terraform && terraform output -raw instance_id)"
+              echo "- Public IP: $(cd ../terraform && terraform output -raw public_ip)"
+              echo "- Public DNS: $(cd ../terraform && terraform output -raw public_dns)"
+              echo ""
+              echo "You can manually SSH to the instance and deploy using:"
+              echo "ssh -i <your-key.pem> ubuntu@$(cd ../terraform && terraform output -raw public_ip)"
+              exit 0
+            fi
+            
+            # Run Ansible deployment (pass GitHub deploy key)
+            GITHUB_DEPLOY_KEY_B64=$(base64 -w 0 "$GITHUB_DEPLOY_KEY_FILE")
+            ANSIBLE_HOST_KEY_CHECKING=False ansible-playbook -i inventory.ini deploy.yml \
+              --extra-vars "github_deploy_key=${GITHUB_DEPLOY_KEY_B64}"
+          '''
+        }
       }
     }
   }

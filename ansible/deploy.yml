@@ -1,6 +1,9 @@
 - name: Deploy Food Delivery App
   hosts: web
   become: false
+  vars:
+    repo_ssh_url: "git@github.com:SusaraThathsarani/Food-Delivery-App-Devops-new.git"
+    github_deploy_key_path: "/home/ubuntu/.ssh/id_ed25519"
 
   tasks:
     - name: Wait for cloud-init to complete
@@ -30,6 +33,24 @@
         msg: "Git is not installed on the instance. Wait for cloud-init to finish or install Git before running Ansible."
       when: git_installed.rc != 0
 
+    - name: Ensure .ssh directory exists
+      file:
+        path: /home/ubuntu/.ssh
+        state: directory
+        mode: "0700"
+
+    - name: Install GitHub deploy key
+      copy:
+        content: "{{ github_deploy_key | b64decode }}"
+        dest: "{{ github_deploy_key_path }}"
+        mode: "0600"
+      when: github_deploy_key is defined and github_deploy_key | length > 0
+
+    - name: Add GitHub to known_hosts
+      known_hosts:
+        name: github.com
+        key: "{{ lookup('pipe', 'ssh-keyscan -H github.com 2>/dev/null') }}"
+
     - name: Check if app directory already exists
       stat:
         path: /home/ubuntu/food-delivery-app
@@ -48,15 +69,17 @@
       when: app_git.stat.exists
 
     - name: Clone repo with timeout (shallow)
-      command: timeout 300 git clone --depth 1 --branch main https://github.com/SusaraThathsarani/Food-Delivery-App-Devops-new.git /home/ubuntu/food-delivery-app
+      command: timeout 300 git clone --depth 1 --branch main {{ repo_ssh_url }} /home/ubuntu/food-delivery-app
       environment:
         GIT_TERMINAL_PROMPT: "0"
+        GIT_SSH_COMMAND: "ssh -i {{ github_deploy_key_path }} -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
       when: not app_dir.stat.exists
 
     - name: Pull latest changes with timeout
       command: timeout 300 git -C /home/ubuntu/food-delivery-app pull --rebase
       environment:
         GIT_TERMINAL_PROMPT: "0"
+        GIT_SSH_COMMAND: "ssh -i {{ github_deploy_key_path }} -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
       when: app_git.stat.exists
 
     - name: Start containers with Docker Compose
