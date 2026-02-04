@@ -37,7 +37,7 @@ pipeline {
               fi
               RETRY_COUNT=$((RETRY_COUNT + 1))
               if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
-                WAIT_TIME=$((2 ** RETRY_COUNT))
+                WAIT_TIME=$((1 << RETRY_COUNT))
                 echo "Login failed. Retrying in ${WAIT_TIME} seconds... (Attempt $((RETRY_COUNT + 1))/$MAX_RETRIES)"
                 sleep $WAIT_TIME
               fi
@@ -56,7 +56,7 @@ pipeline {
               fi
               RETRY_COUNT=$((RETRY_COUNT + 1))
               if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
-                WAIT_TIME=$((2 ** RETRY_COUNT))
+                WAIT_TIME=$((1 << RETRY_COUNT))
                 echo "Push failed. Retrying in ${WAIT_TIME} seconds... (Attempt $((RETRY_COUNT + 1))/$MAX_RETRIES)"
                 sleep $WAIT_TIME
               fi
@@ -87,7 +87,7 @@ pipeline {
               fi
               RETRY_COUNT=$((RETRY_COUNT + 1))
               if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
-                WAIT_TIME=$((2 ** RETRY_COUNT))
+                WAIT_TIME=$((1 << RETRY_COUNT))
                 echo "Login failed. Retrying in ${WAIT_TIME} seconds... (Attempt $((RETRY_COUNT + 1))/$MAX_RETRIES)"
                 sleep $WAIT_TIME
               fi
@@ -106,7 +106,7 @@ pipeline {
               fi
               RETRY_COUNT=$((RETRY_COUNT + 1))
               if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
-                WAIT_TIME=$((2 ** RETRY_COUNT))
+                WAIT_TIME=$((1 << RETRY_COUNT))
                 echo "Push failed. Retrying in ${WAIT_TIME} seconds... (Attempt $((RETRY_COUNT + 1))/$MAX_RETRIES)"
                 sleep $WAIT_TIME
               fi
@@ -137,7 +137,7 @@ pipeline {
               fi
               RETRY_COUNT=$((RETRY_COUNT + 1))
               if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
-                WAIT_TIME=$((2 ** RETRY_COUNT))
+                WAIT_TIME=$((1 << RETRY_COUNT))
                 echo "Login failed. Retrying in ${WAIT_TIME} seconds... (Attempt $((RETRY_COUNT + 1))/$MAX_RETRIES)"
                 sleep $WAIT_TIME
               fi
@@ -156,7 +156,7 @@ pipeline {
               fi
               RETRY_COUNT=$((RETRY_COUNT + 1))
               if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
-                WAIT_TIME=$((2 ** RETRY_COUNT))
+                WAIT_TIME=$((1 << RETRY_COUNT))
                 echo "Push failed. Retrying in ${WAIT_TIME} seconds... (Attempt $((RETRY_COUNT + 1))/$MAX_RETRIES)"
                 sleep $WAIT_TIME
               fi
@@ -257,8 +257,12 @@ EOF
             
             # Run Ansible deployment (pass GitHub deploy key)
             GITHUB_DEPLOY_KEY_B64=$(base64 -w 0 "$GITHUB_DEPLOY_KEY_FILE")
-            ANSIBLE_HOST_KEY_CHECKING=False ansible-playbook -i inventory.ini deploy.yml \
-              --extra-vars "github_deploy_key=${GITHUB_DEPLOY_KEY_B64}"
+            # Use the injected private key file for SSH and add extra SSH args to improve reliability
+            ANSIBLE_HOST_KEY_CHECKING=False \
+              ansible-playbook -i inventory.ini deploy.yml \
+                --private-key "$GITHUB_DEPLOY_KEY_FILE" \
+                --ssh-extra-args "-o StrictHostKeyChecking=no -o ConnectTimeout=30" \
+                --extra-vars "github_deploy_key=${GITHUB_DEPLOY_KEY_B64}"
           '''
         }
       }
