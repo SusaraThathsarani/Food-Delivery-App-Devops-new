@@ -6,9 +6,9 @@ COPY package*.json ./
 
 # Use npm ci when package-lock.json exists, otherwise fall back to npm install
 RUN if [ -f package-lock.json ]; then \
-			npm ci; \
+			npm ci --prefer-offline --no-audit --no-fund; \
 		else \
-			npm install; \
+			npm install --prefer-offline --no-audit --no-fund; \
 		fi
 
 COPY . .

@@ -3,7 +3,7 @@ FROM node:18-alpine as build
 WORKDIR /app
 COPY package*.json ./
 # Prefer npm ci (faster, reproducible). Keep legacy peer deps flag for compatibility.
-RUN npm ci --legacy-peer-deps
+RUN npm ci --legacy-peer-deps --prefer-offline --no-audit --no-fund
 COPY . .
 RUN npm run build
 
