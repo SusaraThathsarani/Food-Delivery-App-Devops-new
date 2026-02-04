@@ -2,7 +2,8 @@
 FROM node:18-alpine as build
 WORKDIR /app
 COPY package*.json ./
-RUN npm install --legacy-peer-deps
+# Prefer npm ci (faster, reproducible). Keep legacy peer deps flag for compatibility.
+RUN npm ci --legacy-peer-deps
 COPY . .
 RUN npm run build
 

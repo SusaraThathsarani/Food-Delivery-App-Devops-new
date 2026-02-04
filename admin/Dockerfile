@@ -4,7 +4,12 @@ WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm install
+# Use npm ci when package-lock.json exists, otherwise fall back to npm install
+RUN if [ -f package-lock.json ]; then \
+			npm ci; \
+		else \
+			npm install; \
+		fi
 
 COPY . .
 

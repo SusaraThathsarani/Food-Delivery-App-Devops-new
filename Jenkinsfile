@@ -25,7 +25,9 @@ pipeline {
       steps {
         withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
           sh '''
-            docker build -t susara1234/mybackend ./backend
+            # Pull previous image to warm cache, then build using --cache-from
+            docker pull susara1234/mybackend:latest || true
+            docker build --cache-from susara1234/mybackend:latest -t susara1234/mybackend ./backend
             
             # Retry login with timeout handling
             MAX_RETRIES=5
@@ -75,7 +77,8 @@ pipeline {
       steps {
         withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
           sh '''
-            docker build -t susara1234/myfrontend ./frontend
+            docker pull susara1234/myfrontend:latest || true
+            docker build --cache-from susara1234/myfrontend:latest -t susara1234/myfrontend ./frontend
             
             # Retry login with timeout handling
             MAX_RETRIES=5
@@ -125,7 +128,8 @@ pipeline {
       steps {
         withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
           sh '''
-            docker build -t susara1234/myadmin ./admin
+            docker pull susara1234/myadmin:latest || true
+            docker build --cache-from susara1234/myadmin:latest -t susara1234/myadmin ./admin
             
             # Retry login with timeout handling
             MAX_RETRIES=5
