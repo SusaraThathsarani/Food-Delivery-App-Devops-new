@@ -194,7 +194,7 @@ pipeline {
             KEY_FILE_PATH="../terraform/food-delivery-key-v3.pem"
           else
             echo "Warning: Private key file not found. Using default EC2 key pair."
-            KEY_FILE_PATH="~/.ssh/id_rsa"
+            KEY_FILE_PATH="$HOME/.ssh/id_rsa"
           fi
           
           cat > ../ansible/inventory.ini <<EOF
@@ -238,8 +238,9 @@ EOF
           sh '''
             cd ansible
             
-            # Check if SSH key exists
-            if [ ! -f ~/.ssh/id_rsa ]; then
+            # Check if SSH key for EC2 exists (from inventory)
+            KEY_FILE_PATH=$(awk -F'ansible_ssh_private_key_file=' 'NF>1{print $2}' inventory.ini | tr -d '\r' | head -n1)
+            if [ -z "$KEY_FILE_PATH" ] || [ ! -f "$KEY_FILE_PATH" ]; then
               echo "=========================================="
               echo "SSH Key Not Found - Ansible Deploy Skipped"
               echo "=========================================="
@@ -264,7 +265,6 @@ EOF
             # Use the injected private key file for SSH and add extra SSH args to improve reliability
             ANSIBLE_HOST_KEY_CHECKING=False \
               ansible-playbook -i inventory.ini deploy.yml \
-                --private-key "$GITHUB_DEPLOY_KEY_FILE" \
                 --ssh-extra-args "-o StrictHostKeyChecking=no -o ConnectTimeout=30" \
                 --extra-vars "github_deploy_key=${GITHUB_DEPLOY_KEY_B64}"
           '''
