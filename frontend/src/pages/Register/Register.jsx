@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import './Register.css';
 import { FaUser, FaLock } from 'react-icons/fa';
 
+const API_BASE = process.env.REACT_APP_API_URL || `http://${window.location.hostname}:4000/api`;
+
 function Register() {
   const [form, setForm] = useState({ username: '', password: '', confirmPassword: '' });
   const [message, setMessage] = useState('');
@@ -32,7 +34,7 @@ function Register() {
     setLoading(true);
 
     try {
-      const res = await fetch('http://localhost:4000/api/register', {
+      const res = await fetch(`${API_BASE}/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
@@ -44,6 +46,7 @@ function Register() {
       
       if (res.ok) {
         setMessage(data.message || 'Registration successful! Redirecting to login...');
+        localStorage.setItem('user', JSON.stringify({ username: form.username }));
         
         setTimeout(() => {
           navigate('/login');

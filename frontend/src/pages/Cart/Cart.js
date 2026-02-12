@@ -11,6 +11,8 @@ export default function Cart({ cart, updateQty, clearCart }) {
   const [address, setAddress] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const user = JSON.parse(localStorage.getItem('user') || 'null');
+  const username = user?.username || '';
 
   async function checkout() {
     if (!cart.length) return setMessage('Cart is empty');
@@ -18,7 +20,7 @@ export default function Cart({ cart, updateQty, clearCart }) {
     const payload = {
       items: cart.map(c => ({ productId: c._id, name: c.name, qty: c.qty, price: c.price })),
       total,
-      customerName: name || 'Guest',
+      customerName: username || name || 'Guest',
       address
     };
     const res = await placeOrder(payload);

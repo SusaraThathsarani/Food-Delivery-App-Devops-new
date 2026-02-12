@@ -12,11 +12,7 @@ services:
     container_name: backend_c
     ports:
       - "4000:4000"
-    volumes:
-      - ./backend:/app
     working_dir: /app
-    stdin_open: true
-    tty: true
     environment:
       - MONGO_URL=mongodb://mongodb:27017/mydatabase
     depends_on:
@@ -27,11 +23,6 @@ services:
     container_name: frontend_c
     ports:
       - "3000:80"
-    volumes:
-      - ./frontend:/app
-    working_dir: /app
-    stdin_open: true
-    tty: true
     depends_on:
       - backend
 
@@ -40,11 +31,6 @@ services:
     container_name: admin_c
     ports:
       - "3001:80"
-    volumes:
-      - ./admin:/app
-    working_dir: /app
-    stdin_open: true
-    tty: true
     depends_on:
       - backend
 

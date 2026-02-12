@@ -4,6 +4,8 @@ import axios from 'axios';
 import './Login.css';
 import { FaUser, FaLock } from 'react-icons/fa';
 
+const API_BASE = process.env.REACT_APP_API_URL || `http://${window.location.hostname}:4000/api`;
+
 function Login() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -19,13 +21,13 @@ function Login() {
     setLoading(true);
 
     try {
-      const res = await axios.post('http://localhost:4000/api/login', {
+      const res = await axios.post(`${API_BASE}/login`, {
         username,
         password,
       });
-      
+      const storedUsername = res.data.username || res.data.user?.username || username;
       localStorage.setItem('token', res.data.token || '');
-      localStorage.setItem('user', JSON.stringify(res.data.user || {}));
+      localStorage.setItem('user', JSON.stringify({ username: storedUsername }));
       
       setMessage(res.data.message || 'Login successful!');
       

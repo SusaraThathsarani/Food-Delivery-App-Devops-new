@@ -1,6 +1,9 @@
+---
 - name: Deploy Food Delivery App
   hosts: web
-  become: false
+  gather_facts: false
+  remote_user: ubuntu
+  become: true
   vars:
     repo_ssh_url: "git@github.com:SusaraThathsarani/Food-Delivery-App-Devops-new.git"
     github_deploy_key_path: "/home/ubuntu/.ssh/id_ed25519"
@@ -13,12 +16,21 @@
 
     - name: Check if Docker is installed
       command: docker --version
+      become: false
       register: docker_installed
       ignore_errors: true
       changed_when: false
 
+    - name: Wait for Docker socket to be available
+      wait_for:
+        path: /var/run/docker.sock
+        state: present
+        timeout: 300
+      become: true
+
     - name: Check if Git is installed
       command: git --version
+      become: false
       register: git_installed
       ignore_errors: true
       changed_when: false
@@ -88,11 +100,13 @@
         GIT_SSH_COMMAND: "{{ 'ssh -i ' + github_deploy_key_path + ' -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes' if use_ssh_key else '' }}"
       when: app_git.stat.exists
 
-    - name: Start containers with Docker Compose
+    - name: Start containers with Docker Compose (retry until success)
       command: docker compose up -d
       args:
         chdir: /home/ubuntu/food-delivery-app
-      become: true
-      become_user: root
+      register: compose_result
+      retries: 6
+      delay: 10
+      until: compose_result.rc == 0
       environment:
         HOME: /home/ubuntu

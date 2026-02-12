@@ -4,6 +4,8 @@ import './Welcome.css';
 import { FaUser, FaLock, FaRocket, FaCheckCircle, FaDollarSign, FaShieldAlt, FaStar, FaApple, FaGooglePlay, FaFacebook, FaTwitter, FaInstagram } from 'react-icons/fa';
 import axios from 'axios';
 
+const API_BASE = process.env.REACT_APP_API_URL || `http://${window.location.hostname}:4000/api`;
+
 export default function Welcome() {
   const [isLogin, setIsLogin] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -44,7 +46,7 @@ export default function Welcome() {
     setLoading(true);
 
     try {
-      const res = await axios.post('http://localhost:4000/api/login', loginForm);
+      const res = await axios.post(`${API_BASE}/login`, loginForm);
       localStorage.setItem('token', res.data.token || '');
       const userObj = res.data.user || { username: res.data.username || loginForm.username };
       localStorage.setItem('user', JSON.stringify(userObj));
@@ -75,7 +77,7 @@ export default function Welcome() {
     setLoading(true);
 
     try {
-      const res = await axios.post('http://localhost:4000/api/register', {
+      const res = await axios.post(`${API_BASE}/register`, {
         username: registerForm.username,
         password: registerForm.password
       });

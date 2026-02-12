@@ -14,10 +14,12 @@ res.status(201).json(order);
 });
 
 
-// List orders (dev/admin)
+// List orders (dev/admin) or filter by customer name
 router.get('/', async (req, res) => {
-const orders = await Order.find().sort({ createdAt: -1 });
-res.json(orders);
+  const { customerName } = req.query;
+  const filter = customerName ? { customerName } : {};
+  const orders = await Order.find(filter).sort({ createdAt: -1 });
+  res.json(orders);
 });
 
 // 🟢 Get single order (Customer)

@@ -1,4 +1,4 @@
-const BASE = 'http://localhost:4000/api';
+const BASE = process.env.REACT_APP_API_URL || `http://${window.location.hostname}:4000/api`;
 
 export async function getFruits() {
   const res = await fetch(`${BASE}/products`);
