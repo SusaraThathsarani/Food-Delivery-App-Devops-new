@@ -9,8 +9,13 @@
     github_deploy_key_path: "/home/ubuntu/.ssh/id_ed25519"
 
   tasks:
-    - name: Wait for cloud-init to complete
-      command: timeout 300 cloud-init status --wait
+    - name: Wait for cloud-init to complete (with fallback)
+      shell: |
+        if command -v cloud-init >/dev/null 2>&1; then
+          timeout 60 cloud-init status --wait || echo "Cloud-init timeout, continuing anyway"
+        else
+          echo "Cloud-init not available, skipping"
+        fi
       changed_when: false
       ignore_errors: true
 
