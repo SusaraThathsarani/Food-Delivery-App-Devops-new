@@ -26,6 +26,28 @@
       ignore_errors: true
       changed_when: false
 
+    - name: Install Docker if missing
+      apt:
+        name:
+          - docker.io
+          - docker-compose-plugin
+        state: present
+        update_cache: true
+      when: docker_installed.rc != 0
+
+    - name: Ensure Docker service is running
+      service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Add ubuntu to docker group
+      user:
+        name: ubuntu
+        groups: docker
+        append: true
+      when: docker_installed.rc != 0
+
     - name: Wait for Docker socket to be available
       wait_for:
         path: /var/run/docker.sock
@@ -40,10 +62,17 @@
       ignore_errors: true
       changed_when: false
 
+    - name: Re-check Docker after install
+      command: docker --version
+      become: false
+      register: docker_installed_after
+      ignore_errors: true
+      changed_when: false
+
     - name: Fail if Docker is missing
       fail:
         msg: "Docker is not installed on the instance. Wait for cloud-init to finish or install Docker before running Ansible."
-      when: docker_installed.rc != 0
+      when: docker_installed_after.rc != 0
 
     - name: Fail if Git is missing
       fail:
