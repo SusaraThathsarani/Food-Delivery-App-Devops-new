@@ -1,6 +1,11 @@
 pipeline {
   agent any
 
+  parameters {
+    booleanParam(name: 'SKIP_TERRAFORM', defaultValue: true, description: 'Skip Terraform apply and use an existing EC2 IP')
+    string(name: 'EXISTING_EC2_IP', defaultValue: '13.232.223.117', description: 'Existing EC2 public IP for deployment when skipping Terraform')
+  }
+
   environment {
     AWS_ACCESS_KEY_ID     = credentials('aws_access_key_id')
     AWS_SECRET_ACCESS_KEY = credentials('aws_secret_access_key')
@@ -176,6 +181,9 @@ pipeline {
     }
 
     stage('Terraform Apply') {
+      when {
+        expression { return !params.SKIP_TERRAFORM }
+      }
       steps {
         withCredentials([sshUserPrivateKey(credentialsId: 'ec2-ssh-key', keyFileVariable: 'EC2_SSH_KEY_FILE')]) {
           sh '''
@@ -198,11 +206,40 @@ EOF
       }
     }
 
+    stage('Prepare Inventory (Existing IP)') {
+      when {
+        expression { return params.SKIP_TERRAFORM }
+      }
+      steps {
+        withCredentials([sshUserPrivateKey(credentialsId: 'ec2-ssh-key', keyFileVariable: 'EC2_SSH_KEY_FILE')]) {
+          sh '''
+            if [ -z "${EXISTING_EC2_IP}" ]; then
+              echo "EXISTING_EC2_IP is empty. Set the parameter or disable SKIP_TERRAFORM."
+              exit 1
+            fi
+
+            cat > ansible/inventory.ini <<EOF
+[web]
+${EXISTING_EC2_IP} ansible_user=ubuntu ansible_ssh_private_key_file=${EC2_SSH_KEY_FILE}
+EOF
+          '''
+        }
+      }
+    }
+
     stage('Wait for SSH') {
       steps {
         sh '''
-          cd terraform
-          PUBLIC_IP=$(terraform output -raw public_ip)
+          if [ ! -f ansible/inventory.ini ]; then
+            echo "ansible/inventory.ini not found. Ensure Terraform or Prepare Inventory ran."
+            exit 1
+          fi
+
+          PUBLIC_IP=$(grep -v '^[[]' ansible/inventory.ini | awk 'NF {print $1; exit}')
+          if [ -z "$PUBLIC_IP" ]; then
+            echo "No host found in ansible/inventory.ini"
+            exit 1
+          fi
 
           echo "Waiting for SSH to be ready on ${PUBLIC_IP}..."
           MAX_ATTEMPTS=30
