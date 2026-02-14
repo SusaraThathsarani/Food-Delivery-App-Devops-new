@@ -90,7 +90,7 @@ function Login() {
         {error && <p className="login-message error">{error}</p>}
         
         <div className="auth-link">
-          <p>Don't have an account? <Link to="/register">Register here</Link></p>
+          <p>Do not have an account? <Link to="/register">Register here</Link></p>
         </div>
       </div>
     </div>
