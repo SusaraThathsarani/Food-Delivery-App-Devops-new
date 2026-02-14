@@ -116,7 +116,7 @@ export default function Welcome() {
             <div className="hero-badge">🎉 Launch Offer: 40% Off First Order</div>
             <h1 className="hero-title">
               Farm-Fresh <span className="gradient-text">Fruits</span><br/>
-              Delivered in <span className="gradient-text">30 Minutes</span>
+              Delivered in <span className="gradient-text">40 Minutes</span>
             </h1>
             <p className="hero-subtitle">
               Experience the freshest organic fruits delivered straight from local farms to your doorstep. 
