@@ -15,5 +15,5 @@ variable "ami_id" {
 }
 
 variable "key_name" {
-  default = "food-delivery-key-v3"
+  default = "food-delivery-key-v2"
 }
