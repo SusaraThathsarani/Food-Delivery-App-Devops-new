@@ -190,7 +190,7 @@ pipeline {
               echo "2. Or configure Jenkins credentials with the EC2 key pair"
               echo "3. Then re-run the pipeline"
               echo ""
-              echo "Inventory host: $(grep -v '^\[' inventory.ini | awk 'NF {print $1; exit}')"
+              echo "Inventory host: $(grep -v '^[[]' inventory.ini | awk 'NF {print $1; exit}')"
               echo ""
               echo "You can manually SSH to the instance and deploy using:"
               echo "ssh -i <your-key.pem> ubuntu@<your-ec2-ip>"
