@@ -70,7 +70,7 @@ export default function Home({ addToCart }) {
             </div>
             <div className="feature-text">
               <h4>Fast Delivery</h4>
-              <p>Within 3 hours</p>
+              <p>Within 2 hours</p>
             </div>
           </div>
           <div className="hero-feature">
