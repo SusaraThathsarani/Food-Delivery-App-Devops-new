@@ -135,7 +135,18 @@
       when: app_git.stat.exists
 
     - name: Start containers with Docker Compose (retry until success)
-      command: docker compose up -d
+      command: docker compose pull
+      args:
+        chdir: /home/ubuntu/food-delivery-app
+      register: compose_pull_result
+      retries: 6
+      delay: 10
+      until: compose_pull_result.rc == 0
+      environment:
+        HOME: /home/ubuntu
+
+    - name: Start containers with Docker Compose (retry until success)
+      command: docker compose up -d --remove-orphans
       args:
         chdir: /home/ubuntu/food-delivery-app
       register: compose_result

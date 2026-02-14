@@ -8,7 +8,8 @@ services:
       - mongo-data:/data/db
 
   backend:
-    build: ./backend
+    image: susara1234/mybackend:latest
+    pull_policy: always
     container_name: backend_c
     ports:
       - "4000:4000"
@@ -19,7 +20,8 @@ services:
       - mongodb
 
   frontend:
-    build: ./frontend
+    image: susara1234/myfrontend:latest
+    pull_policy: always
     container_name: frontend_c
     ports:
       - "3000:80"
@@ -27,7 +29,8 @@ services:
       - backend
 
   admin:
-    build: ./admin
+    image: susara1234/myadmin:latest
+    pull_policy: always
     container_name: admin_c
     ports:
       - "3001:80"
