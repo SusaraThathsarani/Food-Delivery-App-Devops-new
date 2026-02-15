@@ -49,7 +49,7 @@ export default function Home({ addToCart }) {
         <div className="hero-content">
           <span className="hero-badge">🍎 100% Fresh</span>
           <h1 className="hero-title">
-            Fresh & Delicious <span className="gradient-text">Fruits</span>
+            Thathsarani A.A.S. <span className="gradient-text">Fruits</span>
           </h1>
           <p className="hero-subtitle">Farm-fresh produce delivered right to your doorstep. Quality you can taste!</p>
           <div className="hero-search">
