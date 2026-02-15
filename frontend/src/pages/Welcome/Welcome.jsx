@@ -113,7 +113,7 @@ export default function Welcome() {
       <section className="hero-section">
         <div className="hero-container">
           <div className="hero-content">
-            <div className="hero-badge">🎉 Launch Offer: 40% Off First Order</div>
+            <div className="hero-badge">🎉 Launch Offer: 30% Off First Order</div>
             <h1 className="hero-title">
               Farm-Fresh <span className="gradient-text">Fruits</span><br/>
               Delivered in <span className="gradient-text">40 Minutes</span>
