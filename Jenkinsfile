@@ -10,6 +10,7 @@ pipeline {
     AWS_ACCESS_KEY_ID     = credentials('aws_access_key_id')
     AWS_SECRET_ACCESS_KEY = credentials('aws_secret_access_key')
     DOCKERHUB_CREDENTIALS = credentials('dockerhub-creds')
+    DOCKER_CONFIG         = "${WORKSPACE}/.docker"
     TF_PLUGIN_CACHE_DIR   = "${WORKSPACE}/.terraform.d/plugin-cache"
   }
 
@@ -30,29 +31,35 @@ pipeline {
       steps {
         withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
           sh '''
+            mkdir -p "$DOCKER_CONFIG"
+
             # Pull previous image to warm cache, then build using --cache-from
             docker pull susara1234/mybackend:latest || true
             docker build --cache-from susara1234/mybackend:latest -t susara1234/mybackend ./backend
             
-            # Retry login with timeout handling
+            # Retry login with timeout handling (only if not already authenticated)
             MAX_RETRIES=5
-            RETRY_COUNT=0
-            while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
-              if echo "$DOCKER_PASS" | timeout 30 docker login -u "$DOCKER_USER" --password-stdin; then
-                echo "Docker login successful"
-                break
+            if [ -f "$DOCKER_CONFIG/config.json" ] && grep -q '"https://index.docker.io/v1/"' "$DOCKER_CONFIG/config.json"; then
+              echo "Docker Hub auth already present, skipping login"
+            else
+              RETRY_COUNT=0
+              while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+                if echo "$DOCKER_PASS" | timeout 30 docker login -u "$DOCKER_USER" --password-stdin; then
+                  echo "Docker login successful"
+                  break
+                fi
+                RETRY_COUNT=$((RETRY_COUNT + 1))
+                if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
+                  WAIT_TIME=$((1 << RETRY_COUNT))
+                  echo "Login failed. Retrying in ${WAIT_TIME} seconds... (Attempt $((RETRY_COUNT + 1))/$MAX_RETRIES)"
+                  sleep $WAIT_TIME
+                fi
+              done
+
+              if [ $RETRY_COUNT -eq $MAX_RETRIES ]; then
+                echo "Failed to login after $MAX_RETRIES attempts"
+                exit 1
               fi
-              RETRY_COUNT=$((RETRY_COUNT + 1))
-              if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
-                WAIT_TIME=$((1 << RETRY_COUNT))
-                echo "Login failed. Retrying in ${WAIT_TIME} seconds... (Attempt $((RETRY_COUNT + 1))/$MAX_RETRIES)"
-                sleep $WAIT_TIME
-              fi
-            done
-            
-            if [ $RETRY_COUNT -eq $MAX_RETRIES ]; then
-              echo "Failed to login after $MAX_RETRIES attempts"
-              exit 1
             fi
             
             # Retry logic for push with exponential backoff
@@ -82,28 +89,34 @@ pipeline {
       steps {
         withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
           sh '''
+            mkdir -p "$DOCKER_CONFIG"
+
             docker pull susara1234/myfrontend:latest || true
             docker build --cache-from susara1234/myfrontend:latest -t susara1234/myfrontend ./frontend
             
-            # Retry login with timeout handling
+            # Retry login with timeout handling (only if not already authenticated)
             MAX_RETRIES=5
-            RETRY_COUNT=0
-            while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
-              if echo "$DOCKER_PASS" | timeout 30 docker login -u "$DOCKER_USER" --password-stdin; then
-                echo "Docker login successful"
-                break
+            if [ -f "$DOCKER_CONFIG/config.json" ] && grep -q '"https://index.docker.io/v1/"' "$DOCKER_CONFIG/config.json"; then
+              echo "Docker Hub auth already present, skipping login"
+            else
+              RETRY_COUNT=0
+              while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+                if echo "$DOCKER_PASS" | timeout 30 docker login -u "$DOCKER_USER" --password-stdin; then
+                  echo "Docker login successful"
+                  break
+                fi
+                RETRY_COUNT=$((RETRY_COUNT + 1))
+                if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
+                  WAIT_TIME=$((1 << RETRY_COUNT))
+                  echo "Login failed. Retrying in ${WAIT_TIME} seconds... (Attempt $((RETRY_COUNT + 1))/$MAX_RETRIES)"
+                  sleep $WAIT_TIME
+                fi
+              done
+
+              if [ $RETRY_COUNT -eq $MAX_RETRIES ]; then
+                echo "Failed to login after $MAX_RETRIES attempts"
+                exit 1
               fi
-              RETRY_COUNT=$((RETRY_COUNT + 1))
-              if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
-                WAIT_TIME=$((1 << RETRY_COUNT))
-                echo "Login failed. Retrying in ${WAIT_TIME} seconds... (Attempt $((RETRY_COUNT + 1))/$MAX_RETRIES)"
-                sleep $WAIT_TIME
-              fi
-            done
-            
-            if [ $RETRY_COUNT -eq $MAX_RETRIES ]; then
-              echo "Failed to login after $MAX_RETRIES attempts"
-              exit 1
             fi
             
             # Retry logic for push with exponential backoff
@@ -133,28 +146,34 @@ pipeline {
       steps {
         withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
           sh '''
+            mkdir -p "$DOCKER_CONFIG"
+
             docker pull susara1234/myadmin:latest || true
             docker build --cache-from susara1234/myadmin:latest -t susara1234/myadmin ./admin
             
-            # Retry login with timeout handling
+            # Retry login with timeout handling (only if not already authenticated)
             MAX_RETRIES=5
-            RETRY_COUNT=0
-            while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
-              if echo "$DOCKER_PASS" | timeout 30 docker login -u "$DOCKER_USER" --password-stdin; then
-                echo "Docker login successful"
-                break
+            if [ -f "$DOCKER_CONFIG/config.json" ] && grep -q '"https://index.docker.io/v1/"' "$DOCKER_CONFIG/config.json"; then
+              echo "Docker Hub auth already present, skipping login"
+            else
+              RETRY_COUNT=0
+              while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+                if echo "$DOCKER_PASS" | timeout 30 docker login -u "$DOCKER_USER" --password-stdin; then
+                  echo "Docker login successful"
+                  break
+                fi
+                RETRY_COUNT=$((RETRY_COUNT + 1))
+                if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
+                  WAIT_TIME=$((1 << RETRY_COUNT))
+                  echo "Login failed. Retrying in ${WAIT_TIME} seconds... (Attempt $((RETRY_COUNT + 1))/$MAX_RETRIES)"
+                  sleep $WAIT_TIME
+                fi
+              done
+
+              if [ $RETRY_COUNT -eq $MAX_RETRIES ]; then
+                echo "Failed to login after $MAX_RETRIES attempts"
+                exit 1
               fi
-              RETRY_COUNT=$((RETRY_COUNT + 1))
-              if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
-                WAIT_TIME=$((1 << RETRY_COUNT))
-                echo "Login failed. Retrying in ${WAIT_TIME} seconds... (Attempt $((RETRY_COUNT + 1))/$MAX_RETRIES)"
-                sleep $WAIT_TIME
-              fi
-            done
-            
-            if [ $RETRY_COUNT -eq $MAX_RETRIES ]; then
-              echo "Failed to login after $MAX_RETRIES attempts"
-              exit 1
             fi
             
             # Retry logic for push with exponential backoff

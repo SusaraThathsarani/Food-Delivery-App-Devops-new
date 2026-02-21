@@ -146,7 +146,7 @@
         HOME: /home/ubuntu
 
     - name: Start containers with Docker Compose (retry until success)
-      command: docker compose up -d --remove-orphans
+      command: docker compose up -d --remove-orphans --force-recreate
       args:
         chdir: /home/ubuntu/food-delivery-app
       register: compose_result
